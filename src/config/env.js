@@ -25,4 +25,6 @@ module.exports = {
   REDIS_PORT: process.env.REDIS_PORT,
   REDIS_HOST: process.env.REDIS_HOST,
   SES_VERIFIED_EMAIL: process.env.SES_VERIFIED_EMAIL,
+  SQS_URL: process.env.SQS_URL,
+  SQS_REGION: process.env.SQS_REGION,
 };

@@ -1,6 +1,6 @@
 const { resolve } = require('bluebird');
 const express = require('express');
-const { PORT, JWT_SECRET, FRONTEND_URI } = require('../../config/env');
+const { PORT, JWT_SECRET, FRONTEND_URI, SQS_URL } = require('../../config/env');
 const passport = require('passport');
 const router = express.Router();
 const userController = require('./controllers');
@@ -11,6 +11,62 @@ const multer = require('multer');
 
 const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
+
+const { SendMessageCommand } = require('@aws-sdk/client-sqs');
+const { sqs } = require('../../config/aws'); // Use shared client
+
+/**
+ * @swagger
+ * /api/auth/sqs/send:
+ *   post:
+ *     summary: Send a message to AWS SQS
+ *     tags:
+ *       - SQS
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               bucket:
+ *                 type: string
+ *                 example: academia-backend-files
+ *               key:
+ *                 type: string
+ *                 example: kinya-tweets.pdf
+ *     responses:
+ *       200:
+ *         description: Message sent successfully
+ *       500:
+ *         description: Failed to send message
+ */
+router.post('/sqs/send', async (req, res) => {
+  const { bucket, key } = req.body;
+
+  if (!bucket || !key) {
+    return res.status(400).json({ error: 'Missing required fields: bucket and key' });
+  }
+
+  const payload = {
+    bucket,
+    key,
+  };
+
+  const params = {
+    QueueUrl: SQS_URL,
+    MessageBody: JSON.stringify(payload),
+  };
+
+  try {
+    const command = new SendMessageCommand(params);
+    await sqs.send(command);
+    res.status(200).json({ success: true, message: 'Message sent to SQS' });
+  } catch (err) {
+    console.error('❌ Error sending to SQS:', err);
+    res.status(500).json({ error: 'Failed to send message to SQS' });
+  }
+});
 
 /**
  * @swaggeruse
