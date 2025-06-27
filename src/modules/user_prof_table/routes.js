@@ -37,6 +37,9 @@ router.get('/', authenticateJWT, userProfController.getAllUserProfEntries);
  *                 type: boolean
  *               responded:
  *                 type: boolean
+ *             required:
+ *               - userId
+ *               - professorId
  *     responses:
  *       201:
  *         description: Entry created successfully
