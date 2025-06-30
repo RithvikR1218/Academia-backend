@@ -20,7 +20,14 @@ jobs:
 
     - name: Load Secrets to .env File
       run: |
-        printf "%s" "${{ secrets.NEW_SECRETS }}" > .env
+        printf "%s" "${{ secrets.CI_SECRETS }}" > .env
+
+    - name: Check ENV File 
+      uses: falti/dotenv-action@v1
+
+    - name: Read ENV File
+      run: |
+        cat .env
 
     - name: Debug .env Content (sanitized)
       run: |
