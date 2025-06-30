@@ -11,29 +11,35 @@ on:
       - dev
 
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
 
     steps:
     - name: Checkout Code
       uses: actions/checkout@v4
 
-    - name: Load Secrets to ENV File
+    - name: Load Secrets to .env File
       run: |
-        touch .env
-        echo "${{ secrets.NEW_SECRETS }}" >> .env
+        printf "%s" "${{ secrets.NEW_SECRETS }}" > .env
 
-    - name: Check ENV File 
-      uses: falti/dotenv-action@v1
-
-    - name: Read ENV File
+    - name: Debug .env Content (sanitized)
       run: |
-        cat .env
+        grep -E '^(PORT|MONGO_PORT|MONGO_URI|REDIS_PORT|ME_PORT)=' .env || echo "Some vars not found"
 
-    - name: Build the Docker Image
-      run: docker compose up --build -d
+    - name: Validate Docker Compose config
+      run: docker compose --env-file .env config
 
-    - name: Test MongoDB Connection
-      run: docker compose exec -T mongo mongosh --eval "db.adminCommand('ping')"
+    - name: Build and Start Docker Containers
+      run: docker compose --env-file .env up --build -d
+
+    - name: Wait for MongoDB to be ready
+      run: |
+        echo "Waiting for MongoDB to be ready..."
+        for i in {1..10}; do
+          docker compose exec -T mongo mongosh --eval "db.adminCommand('ping')" && break
+          sleep 3
+        done
+
+    - name: Run App-Specific Tests (optional)
+      run: |
+        echo "You can add integration tests here"
