@@ -23,7 +23,7 @@ jobs:
     - name: Load Secrets to ENV File
       run: |
         touch .env
-        echo "${{ secrets.TEST_SECRETS }}" >> .env
+        echo "${{ secrets.NEW_SECRETS }}" >> .env
 
     - name: Check ENV File 
       uses: falti/dotenv-action@v1
