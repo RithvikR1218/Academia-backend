@@ -21,7 +21,9 @@ jobs:
 
     - name: Load Secrets to .env File
       run: |
-        printf "%s" "${{ secrets.CI_SECRETS }}" > .env
+        echo "$CI_SECRETS" > .env
+      env:
+        CI_SECRETS: ${{ secrets.CI_SECRETS }}    
 
     - name: Check ENV File 
       uses: falti/dotenv-action@v1
@@ -37,6 +39,11 @@ jobs:
     - name: Validate Docker Compose config
       run: docker compose --env-file .env config
 
+    - name: create Keyfile
+      run: |
+        chmod +x keyfile.sh
+        ./keyfile.sh
+        
     - name: Build and Start Docker Containers
       run: docker compose --env-file .env up --build -d
 
