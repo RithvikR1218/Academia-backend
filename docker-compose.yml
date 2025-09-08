@@ -4,7 +4,7 @@ services:
     env_file:
       - .env
     ports:
-      - "${PORT}:${PORT}"
+      - '${PORT}:${PORT}'
     restart: always
     volumes:
       - .:/app/:rw
@@ -18,17 +18,17 @@ services:
     image: mongo:8.0
     container_name: mongo
     ports:
-      - "${MONGO_PORT}:${MONGO_PORT}"
+      - '${MONGO_PORT}:${MONGO_PORT}'
     volumes:
       - mongo-data:/data/db
-      - ./mongo-keyfile:/etc/mongo-keyfile  # remove :ro so we can copy
+      - ./mongo-keyfile:/etc/mongo-keyfile # remove :ro so we can copy
     environment:
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
       MONGO_INITDB_DATABASE: ${MONGO_DB}
-    command: ["mongod", "--replSet", "rs0", "--keyFile", "/etc/mongo-keyfile"]
+    command: ['mongod', '--replSet', 'rs0', '--keyFile', '/etc/mongo-keyfile']
     healthcheck:
-      test: ["CMD-SHELL", "mongosh --host 127.0.0.1 --eval 'db.adminCommand(\"ping\")' || exit 1"]
+      test: ['CMD-SHELL', 'mongosh --host 127.0.0.1 --eval ''db.adminCommand("ping")'' || exit 1']
       interval: 5s
       timeout: 30s
       retries: 30
@@ -44,14 +44,14 @@ services:
       - ./scripts/init-replica.sh:/init-replica.sh:ro
     env_file:
       - .env
-    entrypoint: ["/bin/bash", "/init-replica.sh"]
+    entrypoint: ['/bin/bash', '/init-replica.sh']
     networks:
       - academia-backend-services
 
   mongo-express:
     image: mongo-express:latest
     ports:
-      - "${ME_PORT}:${ME_PORT}"
+      - '${ME_PORT}:${ME_PORT}'
     env_file:
       - .env
     environment:
@@ -68,7 +68,7 @@ services:
     image: typesense/typesense:29.0.rc30
     restart: on-failure
     ports:
-      - "8108:8108"
+      - '8108:8108'
     environment:
       TYPESENSE_API_KEY: xyz
       TYPESENSE_DATA_DIR: /data
@@ -77,16 +77,16 @@ services:
       - ./data:/data
     networks:
       - academia-backend-services
-  
+
   redis-cache:
     image: redis:7.0
     container_name: redis-cache
     env_file:
       - .env
     ports:
-      - "${REDIS_PORT}:${REDIS_PORT}"
+      - '${REDIS_PORT}:${REDIS_PORT}'
     networks:
-      - academia-backend-services 
+      - academia-backend-services
     volumes:
       - redis-data:/data
     command: redis-server

@@ -18,7 +18,7 @@ Academia is a platform designed to simplify the process of finding and connectin
   - Save and manage professor profiles
   - Upload and organize research files
   - Keep track of interactions and progress
-  
+
 ## 🛠️ Tech Stack
 
 - NodeJS
@@ -39,25 +39,25 @@ Academia is a platform designed to simplify the process of finding and connectin
 
 ```
 /Academia-backend
-├── scripts/                 
-├── crawlers/                
+├── scripts/
+├── crawlers/
 ├── src/
-│   ├── config/              
+│   ├── config/
 │   ├── middleware/
-│   ├── utils/         
-│   ├── modules/             
-│   │   ├── models/         
-│   │   ├── routes/          
-│   │   ├── controllers/     
-│   │   └── services/                 
-│   └── server.js            
-├── .env                     
-├── .gitignore               
+│   ├── utils/
+│   ├── modules/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── controllers/
+│   │   └── services/
+│   └── server.js
+├── .env
+├── .gitignore
 ├── package.json
 ├── Dockerfile
 ├── docker-compose.yml
-├── keyfile.sh            
-└── README.md 
+├── keyfile.sh
+└── README.md
 ```
 
 ## 📦 Local Setup
@@ -77,23 +77,29 @@ Academia is a platform designed to simplify the process of finding and connectin
 ## 🐳 Docker Setup
 
 ### Give permission to the keyfile script and execute
+
 ```
 chmod +x keyfile.sh
 ./keyfile.sh
 ```
-### Install Node Modules 
+
+### Install Node Modules
+
 `npm install`
 
-### Start Docker 
+### Start Docker
+
 `docker compose up`
 
 ### Run Crawlers
+
 ```
 docker exec -it academia-backend-server-1 bash
 node crawlers/{COLLEGE-NAME}/{DEPARTMENT}.js
 ```
 
 ## ⚡AWS Lambda Usage
+
 AWS Lambda is used to manage the summarization of research papers uploaded to an S3 bucket.
 
 An API Gateway triggers the first Lambda function, which checks DynamoDB for an existing summary. If not found, it checks the Summary Status table. If there's no pending entry, it adds one and sends a message to SQS.
@@ -107,4 +113,3 @@ To access the swagger documentation, set `NODE_ENV=DEV` and check `localhost:{PO
 ## 🔗 Link to Frontend Repository
 
 [Academia Frontend Repository](https://github.com/RithvikR1218/Academia-frontend)
-
