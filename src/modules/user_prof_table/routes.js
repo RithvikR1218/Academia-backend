@@ -109,39 +109,6 @@ router.get(
 /**
  * @swagger
  * /api/user-Prof/{id}:
- *   put:
- *     summary: Update a user-professor entry by ID
- *     tags:
- *       - UserProf
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         description: ID of the entry to update
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               contacted:
- *                 type: boolean
- *               responded:
- *                 type: boolean
- *     responses:
- *       200:
- *         description: Entry updated successfully
- *       404:
- *         description: Entry not found
- */
-router.put('/:id', authenticateJWT, userProfController.updateUserProfEntry);
-
-/**
- * @swagger
- * /api/user-Prof/{id}:
  *   delete:
  *     summary: Delete a user-professor entry by ID
  *     tags:
@@ -186,5 +153,68 @@ router.delete('/:id', authenticateJWT, userProfController.deleteUserProfEntry);
  *         description: Failed to insert batch entries
  */
 router.post('/batch', authenticateJWT, userProfController.insertBatchEntry);
+
+/**
+ * @swagger
+ * /api/user-Prof/reorder:
+ *  put:
+ *    summary: Reorder the professor entries for a user
+ *    tags:
+ *      - UserProf
+ *    requestBody:
+ *      required: true
+ *      content:
+ *        application/json:
+ *          schema:
+ *            type: object
+ *            properties:
+ *              orderedIds:
+ *              type: array
+ *            items:
+ *              type: string
+ *            example:
+ *              orderedIds: ["64a7e8d9c2f9a7f0d4b01234", "64a7e8d9c2f9a7f0d4b05678"]
+ *    responses:
+ *      200:
+ *        description: Entries reordered successfully
+ *      400:
+ *        description: Bad request, body is not correct
+ *      500:
+ *        description: Failed to reorder entries
+ */
+router.put('/reorder', authenticateJWT, userProfController.reorderUserProfEntries);
+
+/**
+ * @swagger
+ * /api/user-Prof/{id}:
+ *   put:
+ *     summary: Update a user-professor entry by ID
+ *     tags:
+ *       - UserProf
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: ID of the entry to update
+ *         schema:
+ *           type: string
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               contacted:
+ *                 type: boolean
+ *               responded:
+ *                 type: boolean
+ *     responses:
+ *       200:
+ *         description: Entry updated successfully
+ *       404:
+ *         description: Entry not found
+ */
+router.put('/:id', authenticateJWT, userProfController.updateUserProfEntry);
 
 module.exports = router;

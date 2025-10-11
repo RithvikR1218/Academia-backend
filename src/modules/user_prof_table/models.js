@@ -21,5 +21,12 @@ const UserProfSchema = new mongoose.Schema({
     required: true,
     default: false,
   },
+  order: {
+    type: Number,
+    required: true,
+  },
 });
+// UserProfSchema.index({ userId: 1, order: 1 }, { unique: true });
+UserProfSchema.index({ userId: 1, professorId: 1 }, { unique: true });
+
 module.exports = mongoose.model('UserProfTable', UserProfSchema);

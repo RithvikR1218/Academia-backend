@@ -14,6 +14,26 @@ services:
       - mongo
       - redis-cache
 
+  # Setup service to create the keyfile
+  mongo-setup:
+    image: mongo:8.0
+    volumes:
+      - mongo-keyfile:/keyfile
+    command: >
+      bash -c "
+        if [ ! -f /keyfile/mongo-keyfile ]; then
+          echo 'Creating mongo keyfile...'
+          openssl rand -base64 756 > /keyfile/mongo-keyfile
+          chmod 400 /keyfile/mongo-keyfile
+          chown 999:999 /keyfile/mongo-keyfile
+          echo 'Keyfile created successfully'
+        else
+          echo 'Keyfile already exists'
+        fi
+      "
+    networks:
+      - academia-backend-services
+
   mongo:
     image: mongo:8.0
     container_name: mongo
@@ -34,6 +54,9 @@ services:
       retries: 30
     networks:
       - academia-backend-services
+    depends_on:
+      mongo-setup:
+        condition: service_completed_successfully
 
   mongo-init:
     image: mongo:8.0
@@ -95,6 +118,8 @@ volumes:
   mongo-data:
     external: false
   redis-data:
+    external: false
+  mongo-keyfile:
     external: false
 
 networks:

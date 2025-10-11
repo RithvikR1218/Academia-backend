@@ -12,9 +12,16 @@ exports.getAllUserProfEntries = async (req, res) => {
 
 exports.createUserProfEntry = async (req, res) => {
   try {
-    const newEntry = await userProfService.createUserProfEntry(req.body);
+    const userId = req.user.id;
+    const order = await userProfService.countUserEntries(userId);
+    const entryData = { ...req.body, userId, order };
+
+    const newEntry = await userProfService.createUserProfEntry(entryData);
     res.status(201).json(newEntry);
   } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: 'This professor has already been added.' });
+    }
     res.status(500).json({ error: err });
   }
 };
@@ -77,12 +84,16 @@ exports.insertBatchEntry = async (req, res) => {
     const professorIdsToInsert = req.body;
     const entries = await userProfService.getUserProfEntriesByUserId(userId);
     const existingProfIds = new Set(entries.map((entry) => entry.professorId.toString()));
+    const startingOrder = entries.length;
+
     const newEntries = professorIdsToInsert
       .filter((profId) => !existingProfIds.has(profId.toString()))
-      .map((profId) => ({
+      .map((profId, index) => ({
         userId: userId,
         professorId: profId,
+        order: startingOrder + index,
       }));
+
     if (newEntries.length > 0) {
       const inserted = await userProfService.batchInsertUserProfEntries(newEntries);
       res.status(201).json(inserted);
@@ -92,5 +103,33 @@ exports.insertBatchEntry = async (req, res) => {
   } catch (err) {
     logger.error('Failed to insert batch entry', err);
     res.status(500).json({ error: 'Failed to insert batch entries' });
+  }
+};
+
+exports.reorderUserProfEntries = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const { orderedIds } = req.body;
+
+    if (!Array.isArray(orderedIds)) {
+      return res.status(400).json({ error: 'orderedIds must be an array.' });
+    }
+
+    const operations = orderedIds.map((id, index) => ({
+      updateOne: {
+        filter: { _id: id, userId: userId },
+        update: { $set: { order: index } },
+      },
+    }));
+
+    const result = await userProfService.reorderEntries(operations);
+
+    res.status(200).json({
+      message: 'Entries reordered successfully.',
+      modifiedCount: result.modifiedCount,
+    });
+  } catch (err) {
+    logger.error('Failed to reorder entries', err);
+    res.status(500).json({ error: 'Failed to reorder entries.' });
   }
 };
